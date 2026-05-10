@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Prediction & Blueprint Wizard</title>
+    <meta name="description"
+        content="Design your dream house, visualize your blueprint, and get an instant AI-powered price estimate.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div id="app" class="app-container">
+
+        <!-- STEP 0: LANDING PAGE -->
+        <section id="step-landing" class="step-section active">
+            <div class="landing-content hero-card">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                </div>
+                <h1 class="bold-welcome">Dream Home Designer</h1>
+                <p class="intro-desc">Welcome to the future of home design. This project takes your imagination and
+                    translates it into a real-life blueprint, while our AI predicts the exact cost of your dream house.
+                </p>
+                <button class="btn-primary" onclick="goToStep(1)">Get Started <i
+                        class="fa-solid fa-arrow-right"></i></button>
+            </div>
+        </section>
+
+        <!-- STEP 1: SIZE INPUT -->
+        <section id="step-size" class="step-section hidden">
+            <div class="hero-card step-card">
+                <button class="btn-back" onclick="goToStep(0)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                <div class="card-body">
+                    <h2>How big is your dream home?</h2>
+                    <p>Enter the total square footage and your local price per sq ft.</p>
+                    <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;">
+                        <div class="input-hero">
+                            <input type="number" id="total-sqft" placeholder="e.g. 2500" value="2000" min="500">
+                            <span class="unit">sq ft</span>
+                        </div>
+                        <div class="input-hero">
+                            <span class="unit">₹</span>
+                            <input type="number" id="price-per-sqft" placeholder="e.g. 16000" value="16000" min="1000">
+                            <span class="unit">/sq ft</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-primary btn-large" onclick="validateSizeAndProceed()">Calculate & Make Blueprint <i
+                        class="fa-solid fa-ruler-combined"></i></button>
+            </div>
+        </section>
+
+        <!-- STEP 2: ROOM CONFIGURATION -->
+        <section id="step-rooms" class="step-section hidden">
+            <div class="split-view">
+                <div class="config-panel">
+                    <button class="btn-back" onclick="goToStep(1)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                    <h2>Design Your Rooms</h2>
+                    <p>Allocate your <strong id="display-total-sqft">0</strong> sq ft across your rooms.</p>
+
+                    <div class="sqft-tracker" id="sqft-tracker">
+                        <div class="tracker-bar">
+                            <div class="tracker-fill" id="tracker-fill"></div>
+                        </div>
+                        <div class="tracker-text">
+                            Used: <span id="used-sqft">0</span> / <span id="max-sqft">0</span> sq ft
+                        </div>
+                        <div id="error-message" class="error-msg" style="display:none;">
+                            <i class="fa-solid fa-triangle-exclamation"></i> You have exceeded your total square
+                            footage!
+                        </div>
+                    </div>
+
+                    <div class="add-room-controls">
+                        <select id="room-type-select">
+                            <!-- Options injected by JS -->
+                        </select>
+                        <input type="number" id="room-sqft-input" placeholder="Size (sq ft)" min="50">
+                        <button class="btn-secondary" onclick="addRoom()"><i class="fa-solid fa-plus"></i> Add</button>
+                    </div>
+
+                    <div class="rooms-list-detailed" id="rooms-list-detailed">
+                        <!-- Added rooms appear here -->
+                    </div>
+
+                </div>
+
+                <div class="preview-panel">
+                    <h3>Draft Blueprint</h3>
+                    <div class="blueprint-canvas draft-blueprint" id="draft-blueprint-canvas">
+                        <!-- Dynamic blueprint blocks -->
+                    </div>
+                    <button class="btn-primary btn-finish" id="finish-btn" onclick="goToStep(3)">Finish & View Summary
+                        <i class="fa-solid fa-check"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 3: SUMMARY & FINAL BLUEPRINT -->
+        <section id="step-summary" class="step-section hidden">
+            <button class="btn-back btn-floating" onclick="goToStep(2)"><i class="fa-solid fa-arrow-left"></i> Edit
+                Rooms</button>
+            <div class="summary-container">
+                <h1 class="summary-title">Your Blueprint & Summary</h1>
+                <div class="final-split">
+                    <div class="final-blueprint-view">
+                        <div class="blueprint-canvas final-blueprint" id="final-blueprint-canvas">
+                            <!-- Cloned from draft or re-rendered -->
+                        </div>
+                    </div>
+                    <div class="price-summary-card">
+                        <div class="price-header">
+                            <i class="fa-solid fa-wand-magic-sparkles fa-bounce"></i>
+                            <h3>Estimated Price</h3>
+                        </div>
+                        <div class="price-value-box">
+                            <span id="final-price-value" class="pulsate">Calculating...</span>
+                        </div>
+                        <div class="house-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Total Size</span>
+                                <span class="stat-val" id="stat-size">0 sq ft</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total Rooms</span>
+                                <span class="stat-val" id="stat-rooms">0</span>
+                            </div>
+                        </div>
+                        <button class="btn-secondary" onclick="goToStep(0)" style="width: 100%; margin-top:20px;">Start
+                            Over</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner">
+            <i class="fa-solid fa-circle-notch fa-spin"></i>
+        </div>
+        <p>wait , we are calculating for you ...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
